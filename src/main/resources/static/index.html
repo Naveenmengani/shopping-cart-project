@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Paperlane · Stationery</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="store.js" defer></script>
+</head>
+<body>
+  <header><div class="bar"><strong><span>▥</span> Paperlane</strong><button id="new">+ Add product</button></div></header>
+  <main>
+    <section aria-label="Catalog">
+      <div class="top"><h1>Desk essentials</h1><input type="search" aria-label="Search products" id="search" placeholder="Search products"></div>
+      <p id="status" role="status"></p>
+      <div id="grid"></div>
+      <button id="samples" hidden>Load sample products</button>
+    </section>
+    <aside>
+      <h2>Your cart</h2>
+      <div id="lines"></div>
+      <div class="sum"><span>Total</span><strong id="total">₹0.00</strong></div>
+      <p>Prices in INR · Demo only</p>
+    </aside>
+  </main>
+  <dialog>
+    <form id="form">
+      <h2>Add product</h2>
+      <label>Product name<input required maxlength="80" name="name"></label>
+      <label>Brand<input required maxlength="80" name="brand"></label>
+      <label>Category<input required maxlength="80" name="category"></label>
+      <label>Unit price (₹)<input required type="number" min=".01" step=".01" name="price"></label>
+      <label>In stock<input required type="number" step="1" min="0" name="inventory"></label>
+      <p id="problem" role="alert"></p>
+      <div class="bar"><button type="button" id="cancel">Cancel</button><button>Save product</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
