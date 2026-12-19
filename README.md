@@ -9,6 +9,10 @@ A Java service checks current inventory and prices on the server. When editing a
 
 [Cart logic](src/main/java/com/tatastrive/shoppingcart/cart/Cart.java) · [API controller](src/main/java/com/tatastrive/shoppingcart/web/StoreController.java) · [OpenAPI](openapi.json)
 
+![Paperlane catalog with two pocket journals in the cart for ₹299.00](docs/paperlane-1280.png)
+
+[Mobile screenshot](docs/paperlane-375.png) · [Desktop screenshot](docs/paperlane-1280.png)
+
 ## Run locally
 
 Use JDK 21 and Maven 3.9. You can also use the included Maven wrapper by replacing `mvn` with `./mvnw` on Linux or macOS, or `.\mvnw.cmd` on Windows. Run from the repository root.
