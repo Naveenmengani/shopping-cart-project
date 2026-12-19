@@ -24,7 +24,7 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 30 --retry-delay 2 --retry-connrefused \
-            http://127.0.0.1:8090/ -o /dev/null
+            http://127.0.0.1:8090/login -o /dev/null
           python tests/browser.py
       - name: Save browser-previews
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
