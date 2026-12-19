@@ -1,9 +1,13 @@
 # Paperlane · a stationery cart
 
+[![Build and tests](https://github.com/Naveenmengani/shopping-cart-project/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Naveenmengani/shopping-cart-project/actions/workflows/checks.yml)
+
 Browse a small catalog, adjust quantities and watch a session cart calculate totals in rupees.
 A Java service checks current inventory and prices on the server. When editing a cart line, the browser sends only the product ID and quantity.
 
 **Java 21 · Spring Boot · Spring Security · Spring Data JPA · HTML, CSS and JavaScript**
+
+[Cart logic](src/main/java/com/tatastrive/shoppingcart/cart/Cart.java) · [API controller](src/main/java/com/tatastrive/shoppingcart/web/StoreController.java) · [OpenAPI](openapi.json)
 
 ## Run locally
 
@@ -14,7 +18,7 @@ mvn verify
 mvn spring-boot:run
 ```
 
-Open [the local application](http://127.0.0.1:8080/).
+Open [Paperlane](http://127.0.0.1:8080/). Sign in as `user` with the temporary password from the startup log.
 The default H2 database starts empty and resets on restart. Tests use a separate in-memory database.
 
 For an optional MySQL demo, create a new empty database and set `DB_URL`, `DB_USER` and `DB_PASSWORD` in your environment. The default schema mode is `update`. Use a dedicated development database and keep credentials out of Git.
@@ -32,10 +36,11 @@ Use fictional records for this local learning project. The workflow in `.github/
 
 ## Try the cart
 
-1. Sign in as `user` with the generated startup password printed by Spring Security for the local run. To use your own development credentials, set `SPRING_SECURITY_USER_NAME` and `SPRING_SECURITY_USER_PASSWORD` in your environment before startup.
-2. Choose **Load sample products** in the empty catalog.
-3. Add two journals at ₹149.50 each. The total should be **₹299.00**. Reduce the quantity or remove the line.
-4. Use **Add product** to enter a catalog item. A zero-stock product cannot be added to the cart.
+To use your own development credentials, set `SPRING_SECURITY_USER_NAME` and `SPRING_SECURITY_USER_PASSWORD` in your environment before startup.
+
+1. Choose **Load sample products** in the empty catalog.
+2. Add two journals at ₹149.50 each. The total should be **₹299.00**. Reduce the quantity or remove the line.
+3. Use **Add product** to enter a catalog item. A zero-stock product cannot be added to the cart.
 
 ## API
 
@@ -53,3 +58,7 @@ The local demo has one user role with catalog editing rights. It does not reserv
 A cart lasts for the current session. A refresh removes unavailable items and caps quantities at the latest stock.
 
 The [OpenAPI specification](openapi.json) documents the request and response types for the main routes. Import it into Swagger Editor or an API client to explore them.
+
+## Verified builds
+
+After Maven verification, [Chrome checks](tests/browser.py) sign in to the packaged app, add and remove items, verify the total after a reload and check zero stock. GitHub Actions saves the JAR and screenshots. Open the [latest successful main run](https://github.com/Naveenmengani/shopping-cart-project/actions/workflows/checks.yml?query=branch%3Amain+is%3Asuccess) while signed in to GitHub. Build downloads expire after seven days.

@@ -10,3 +10,5 @@ bin/
 *.log
 *.mv.db
 **/application-local.properties
+previews/
+__pycache__/

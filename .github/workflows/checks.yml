@@ -14,3 +14,31 @@ jobs:
           cache: maven
           cache-dependency-path: pom.xml
       - run: mvn -B --no-transfer-progress verify
+      - name: Check desktop and mobile layouts in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-env"
+          source "$RUNNER_TEMP/browser-env/bin/activate"
+          python -m pip install -q playwright==1.56.0
+          export SPRING_SECURITY_USER_PASSWORD="$(openssl rand -hex 20)"
+          java -jar target/*.jar --server.port=8090 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 30 --retry-delay 2 --retry-connrefused \
+            http://127.0.0.1:8090/ -o /dev/null
+          python tests/browser.py
+      - name: Save browser-previews
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-previews
+          path: previews/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - name: Save paperlane
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: paperlane
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 7
