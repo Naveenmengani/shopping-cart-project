@@ -2,6 +2,10 @@
 
 [![Build and tests](https://github.com/Naveenmengani/shopping-cart-project/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/Naveenmengani/shopping-cart-project/actions/workflows/checks.yml)
 
+[**Try the interactive demo**](https://naveenmengani.github.io/shopping-cart-project/)
+
+The public demo uses sample products and runs entirely in your browser. Reload to reset the catalog and cart. To try the Java API, sign-in and persistence, [run the full app locally](#run-locally).
+
 Browse a small catalog, adjust quantities and watch a session cart calculate totals in rupees.
 A Java service checks current inventory and prices on the server. When editing a cart line, the browser sends only the product ID and quantity.
 
@@ -59,7 +63,11 @@ To use your own development credentials, set `SPRING_SECURITY_USER_NAME` and `SP
 
 The UI signs in through Spring Security and uses the header from `GET /api/csrf` on writes.
 The local demo has one user role with catalog editing rights. It does not reserve stock, take payments or place orders.
-A cart lasts for the current session. A refresh removes unavailable items and caps quantities at the latest stock.
+A cart lasts for the current session. The full app checks stock every 20 seconds while visible, when the tab regains focus and after cart edits. If stock changes during a cart update, the service caps quantities at current stock and removes unavailable items.
+
+## Public demo
+
+[The demo builder](demo/build.py) copies only HTML, CSS and JavaScript. [Its browser adapter](demo/demo.js) keeps sample products and quantities in memory. A successful push to `main` publishes these files to GitHub Pages after Chrome tests verify the demo makes no API calls.
 
 The [OpenAPI specification](openapi.json) documents the request and response types for the main routes. Import it into Swagger Editor or an API client to explore them.
 

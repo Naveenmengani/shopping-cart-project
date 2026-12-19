@@ -22,7 +22,10 @@ jobs:
           export SPRING_SECURITY_USER_PASSWORD="$(openssl rand -hex 20)"
           java -jar target/*.jar --server.port=8090 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          python demo/build.py
+          python -m http.server 8091 --bind 127.0.0.1 --directory target/site &
+          site_pid=$!
+          trap 'kill "$site_pid" "$pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 30 --retry-delay 2 --retry-connrefused \
             http://127.0.0.1:8090/login -o /dev/null
           python tests/browser.py
@@ -42,3 +45,26 @@ jobs:
           path: target/*.jar
           if-no-files-found: error
           retention-days: 7
+      - name: Package the tested static site
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: target/site/
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy the tested site
+        id: publish
+        uses: actions/deploy-pages@v4

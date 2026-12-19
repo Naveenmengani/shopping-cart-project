@@ -8,7 +8,11 @@ const samples = [
   ['Daily planner',249,'Planners'],['Sketchbook',329,'Sketchbooks'],
   ['Reading log',179,'Journals'],['Grid notebook',119,'Notebooks']
 ];
+const demo = document.body.hasAttribute('data-demo');
 let csrf, catalog = [], cart = {lines:[],total:0}, busy = false;
+let revision = 0;
+let refreshing = false;
+if (demo) startDemo(samples);
 function element(tag, text, cls) {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -22,26 +26,71 @@ function action(text, fn, label) {
   return button;
 }
 async function api(path, method='GET', data) {
+  if (demo) return demoRequest(path, method, data);
   const headers = {'Accept':'application/json'};
   if (data) headers['Content-Type']='application/json';
   if (method !== 'GET') headers[csrf.header]=csrf.value;
   const response = await fetch('/api/'+path,{method,headers,body:JSON.stringify(data)});
   if (response.redirected || [401,403].includes(response.status)) throw Error('Refresh the page and sign in again.');
-  if (!response.ok) throw Error(response.status===409?'Stock changed. Refresh the cart.':'Check the product details and try again.');
+  if (!response.ok) {
+    const error = new Error('Check the product details and try again.');
+    error.status = response.status;
+    throw error;
+  }
   return response.status === 204 ? null : response.json();
 }
 async function run(fn) {
   if (busy) return;
   busy=true;
+  revision++;
   $('problem').textContent='';
-  try {await fn(); render();}
+  try {
+    const notice = await fn();
+    render();
+    if (notice) $('status').textContent = notice;
+  }
   catch (err) {
     (dialog.open ? $('problem') : $('status')).textContent = err.message;
   } finally {busy=false;}
 }
-async function change(id, quantity) {
-  cart = quantity ? await api('cart/'+id,'PUT',{quantity}) : await api('cart/'+id,'DELETE');
+async function readStore() {
+  return Promise.all([api('products'), api('cart')]);
 }
+
+// A background request must never overwrite a newer cart edit.
+async function refresh() {
+  if (demo || busy || refreshing || document.hidden || !csrf) return;
+  const before = revision;
+  refreshing = true;
+  try {
+    const current = await readStore();
+    if (before !== revision) return;
+    if (JSON.stringify(current) !== JSON.stringify([catalog, cart])) {
+      [catalog, cart] = current;
+      render();
+    }
+  } catch (error) {
+    if (before === revision) $('status').textContent = 'Unable to refresh stock. ' + error.message;
+  } finally {
+    refreshing = false;
+  }
+}
+
+async function change(id, quantity) {
+  try {
+    cart = quantity ? await api('cart/'+id,'PUT',{quantity}) : await api('cart/'+id,'DELETE');
+  } catch (error) {
+    if (![404, 409].includes(error.status)) throw error;
+    [catalog, cart] = await readStore();
+    return 'Stock changed. The catalog and cart have been updated.';
+  }
+  try {
+    catalog = await api('products');
+  } catch {
+    return 'Cart saved. Stock information may be out of date.';
+  }
+}
+
 function render() {
   const query=$('search').value.toLowerCase().trim();
   const visible=catalog.filter(p => [p.name,p.brand,p.category].join(' ').toLowerCase().includes(query));
@@ -94,4 +143,12 @@ $('samples').onclick=()=>run(async()=>{
   }
 });
 $('search').oninput=render;
-run(async()=>{[csrf,catalog,cart]=await Promise.all(['csrf','products','cart'].map(path=>api(path)));});
+run(async () => {
+  if (!demo) csrf = await api('csrf');
+  [catalog, cart] = await readStore();
+});
+if (!demo) {
+  window.addEventListener('focus', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  setInterval(refresh, 20000);
+}
